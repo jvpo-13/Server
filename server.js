@@ -542,7 +542,7 @@ const tcpServer = net.createServer((socket) => {
 
 // Inicia servidor TCP na porta 30000
 const port = 30000;
-const host = '143.106.61.223'
+const host = '0.0.0.0'
 tcpServer.listen(port, host, () => {
   console.log('TCP Server listening on ', host,': ', port);
 });
@@ -1052,10 +1052,10 @@ app.use((req, res, next) => {
 
 //################################  Loop ################################//
 
-server.listen(443, '143.106.61.223', () => {
+server.listen(443, '0.0.0.0', () => {
   console.log(`HTTPS Server listening on port ${443}`);
 });
 
-httpServer.listen(80, '143.106.61.223', () => {
+httpServer.listen(80, '0.0.0.0', () => {
   console.log(`HTTP Server listening on port ${80}`);
 });
