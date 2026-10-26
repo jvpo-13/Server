@@ -3,5 +3,7 @@ node_modules/
 DataSafeMV/
 *.exe
 .env
+.venv
+firmwares/libraries/
 Firmwares/Projeto Thomas.rar
 operation_log.xlsx
