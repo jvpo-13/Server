@@ -7,6 +7,7 @@ const state = require('../state');
 const { requireUser } = require('./auth');
 const { sendToAll } = require('../plantSimulation');
 const { restartLogging, logFilePath } = require('../logging');
+const controleProducao = require('../controleProducao');
 
 //################################  Requisição de Dados ################################//
 function registerGetAllData(app) {
@@ -134,8 +135,12 @@ function registerControlAndDownloads(app) {
             operator: operator
         };
 
-        // Executa comandos no TCP
+        // Executa comandos no TCP (modo Plant Simulation)
         sendToAll(startCommand);
+
+        // Modo serial direto: envia a ordem ao Mega (não faz nada se não estiver conectado)
+        controleProducao.iniciarProducao(nbolas, operator)
+          .catch((err) => console.error('[Mega] Falha ao iniciar produção:', err.message));
 
         // Registra log
         restartLogging(req.session.user);

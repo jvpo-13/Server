@@ -6,12 +6,13 @@
 
 namespace config {
 
-// true: a ordem de produção é digitada no monitor serial.
-// false: a ordem chega pelo OPC.
-constexpr bool kModoLocal = true;
+// true: a ordem de produção é digitada no monitor serial (só para testes de bancada).
+// false: a ordem chega pela Serial USB (OPC/Plant Simulation ou servidor do site).
+constexpr bool kModoLocal = false;
 
-// Mensagens de depuração na Serial USB (a mesma porta usada pelo OPC).
-constexpr bool kLogSerial = true;
+// Mensagens de depuração na Serial USB. Deve ficar false em operação: a mesma porta
+// é usada pelo OPC e pelo servidor do site, e o log se misturaria às respostas.
+constexpr bool kLogSerial = false;
 constexpr bool kDiagnostico = false;  // imprime os sensores periodicamente
 constexpr unsigned long kPeriodoDiagnosticoMs = 2000;
 

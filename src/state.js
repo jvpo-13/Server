@@ -14,4 +14,7 @@ module.exports = {
   // Dados recebidos do Plant Simulation e conexões TCP abertas
   receivedData: {},
   tcpConnections: new Map(),
+
+  // Origem dos dados: 'plantsim', 'serial' ou 'nenhum' (definido por modoComunicacao.js)
+  modoComunicacao: null,
 };

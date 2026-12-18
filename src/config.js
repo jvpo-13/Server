@@ -36,6 +36,14 @@ module.exports = {
   VIDEO_TARGET: 'http://localhost:5000',
   BRACO_ROBOTICO_TARGET: 'http://143.106.61.229:80/',
 
+  // Comunicação direta com o Arduino Mega (alternativa ao Plant Simulation)
+  MEGA_SERIAL_HABILITADO: true,     // false desliga o modo serial (só Plant Simulation)
+  MEGA_PORT: null,                  // null = encontra o Mega sozinho; ou fixe, ex.: 'COM3'
+  MEGA_BAUD: 9600,                  // igual a config::kBaudUsb no firmware
+  MEGA_PERIODO_LEITURA_MS: 100,     // pausa entre ciclos de leitura
+  MEGA_PERIODO_DETECCAO_MS: 3000,   // a cada quanto tempo verifica OPC/Mega
+  OPC_SERVER_EXE: 'ArduinoOPCServer.exe',
+
   // Tempo sem atividade para liberar o sistema / remover observador
   INACTIVITY_MS: 11 * 1000,
 };
