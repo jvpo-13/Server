@@ -95,13 +95,58 @@ app.use((req, res, next) => {
   next();
 });
 
-const options = {
-  key: fs.readFileSync('C:/Certbot/live/hd2d.fem.unicamp.br/privkey.pem'),
-  cert: fs.readFileSync('C:/Certbot/live/hd2d.fem.unicamp.br/fullchain.pem'),
-};
+// ======== CERTIFICADOS HTTPS (Let's Encrypt / Certbot) ======== //
+const CERT_DIR = 'C:/Certbot/live/hd2d.fem.unicamp.br';
+// Pasta usada pelo Certbot (modo webroot) para o desafio HTTP-01
+const ACME_WEBROOT = 'C:/Certbot/webroot';
+const ACME_PREFIX = '/.well-known/acme-challenge/';
 
-const httpServer = http.createServer(app);
+function loadCerts() {
+  return {
+    key: fs.readFileSync(path.join(CERT_DIR, 'privkey.pem')),
+    cert: fs.readFileSync(path.join(CERT_DIR, 'fullchain.pem')),
+  };
+}
+
+const options = loadCerts();
+
+// Responde ao desafio do Certbot antes de qualquer middleware/redirecionamento
+const httpServer = http.createServer((req, res) => {
+  if (req.url && req.url.startsWith(ACME_PREFIX)) {
+    const token = req.url.slice(ACME_PREFIX.length).split('?')[0];
+    if (!/^[A-Za-z0-9_-]+$/.test(token)) {
+      res.writeHead(404); return res.end();
+    }
+    return fs.readFile(path.join(ACME_WEBROOT, '.well-known', 'acme-challenge', token), (err, data) => {
+      if (err) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'Content-Type': 'text/plain' });
+      res.end(data);
+    });
+  }
+  app(req, res);
+});
 const server = https.createServer(options, app);
+
+// Recarrega o certificado automaticamente quando o Certbot renova (sem reiniciar)
+let certReloadTimer = null;
+function reloadCerts() {
+  try {
+    server.setSecureContext(loadCerts());
+    console.log('[HTTPS] Certificado recarregado com sucesso.');
+  } catch (err) {
+    console.error('[HTTPS] Falha ao recarregar certificado:', err.message);
+  }
+}
+try {
+  fs.watch(CERT_DIR, () => {
+    clearTimeout(certReloadTimer);
+    certReloadTimer = setTimeout(reloadCerts, 5000);
+  });
+} catch (err) {
+  console.error('[HTTPS] Não foi possível monitorar', CERT_DIR, err.message);
+}
+// Garantia extra: recarrega a cada 12h (fs.watch pode falhar com links simbólicos)
+setInterval(reloadCerts, 12 * 60 * 60 * 1000);
 
 // Configura o Express.js para servir arquivos estáticos da pasta 'public'
 const publicPath = path.join(__dirname, 'public');
@@ -1058,4 +1103,22 @@ server.listen(443, '0.0.0.0', () => {
 
 httpServer.listen(80, '0.0.0.0', () => {
   console.log(`HTTP Server listening on port ${80}`);
+  renewCertsOnStartup();
 });
+
+// Ao ligar, tenta renovar o certificado (cobre o caso do servidor ficar meses desligado).
+// O Certbot só renova se faltar menos de 30 dias ou se já estiver vencido.
+function renewCertsOnStartup() {
+  const certbot = 'C:/Program Files/Certbot/bin/certbot.exe';
+  if (!fs.existsSync(certbot)) return;
+  setTimeout(() => {
+    console.log('[HTTPS] Verificando renovação do certificado...');
+    child_process.execFile(certbot, ['renew', '--quiet'], { windowsHide: true }, (err, stdout, stderr) => {
+      if (err) {
+        console.error('[HTTPS] Falha na renovação (o servidor precisa rodar como administrador):', (stderr || err.message).trim());
+        return;
+      }
+      reloadCerts();
+    });
+  }, 10000);
+}

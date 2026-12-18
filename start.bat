@@ -14,7 +14,8 @@ exit /b
 
 :is_admin
 :: Configura o diretório original se foi passado como parâmetro
-if "%~1" == "--dir" (cd /d "%~2")
+:: Sempre usa a pasta onde este .bat está (funciona mesmo se chamado de outro lugar)
+cd /d "%~dp0"
 
 :: =====================================
 :: CONFIGURAÇÕES DO NODE (mesmo conteúdo)
